@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CPUPanel from "./components/CPUPanel";
 import MemoryPanel from "./components/MemoryPanel";
 import DiskPanel from "./components/DiskPanel";
@@ -45,8 +45,37 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("cpu");
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    const checkOrientation = () => {
+      setIsPortrait(window.innerHeight > window.innerWidth);
+    };
+    // Comprobar al montar
+    checkOrientation();
+    // Escuchar cambios de tamaño
+    window.addEventListener("resize", checkOrientation);
+    return () => window.removeEventListener("resize", checkOrientation);
+  }, []);
+
   const current = TABS.find((t) => t.key === activeTab);
   const ActiveComponent = current.component;
+
+  if (isPortrait) {
+    return (
+      <div className="orientation-guard fade-in">
+        <div className="orientation-guard__icon">
+          📱<span className="rotate-arrow">⤿</span>
+        </div>
+        <h2 className="orientation-guard__title">Por favor, gira tu pantalla</h2>
+        <p className="orientation-guard__text">
+          Este simulador maneja tablas de datos de hasta 1000 procesos y métricas 
+          detalladas que requieren obligatoriamente una vista apaisada (modo horizontal) 
+          para visualizarse correctamente.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
